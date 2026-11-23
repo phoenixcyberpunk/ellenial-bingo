@@ -62,7 +62,7 @@
       pdf: 'Download PDF to print', allPics: function (n) { return 'Save all ' + n + ' pictures'; },
       shareFoot: 'Prefer screenshots? That works too. Keep the PDF: open it here again to make new cards from the same squares.',
       startOver: 'Start a new bingo',
-      drawn: 'Drawn', madeWith: ' and designed by me, coded with the help of AI.', footPromise: 'Free · no ads · no trackers', footCounter: 'In this app: a simple visit counter', footTool: 'An Ellenial tool', footThanks: 'Thanks',
+      drawn: 'Drawn', madeWith: ' and designed by me, coded with the help of AI.', footPromise: 'Free · no ads · no trackers', footCounter: 'In this app: a simple visit counter', footTool: 'An Ellenial tool', footThanks: 'Thanks', footFeedback: 'Feedback', footFeedbackUrl: 'https://ellenial.app/feedback?app=bingo',
       source: 'Source',
       madeIn: 'Created in bingo.ellenial.app · Free, no ads, no trackers. Bingo!',
       help: {
@@ -163,7 +163,7 @@
       pdf: 'Ladda ner PDF för utskrift', allPics: function (n) { return 'Spara alla ' + n + ' bilder'; },
       shareFoot: 'Hellre skärmdumpar? Det går också bra. Spara PDF:en: öppna den här igen för att göra nya brickor med samma rutor.',
       startOver: 'Gör en ny bingo',
-      drawn: 'Ritat', madeWith: ' och designat av mig, kodat med hjälp av AI.', footPromise: 'Gratis · inga annonser · inga trackers', footCounter: 'I den här appen: en enkel besöksräknare', footTool: 'Ett Ellenial-verktyg', footThanks: 'Tack',
+      drawn: 'Ritat', madeWith: ' och designat av mig, kodat med hjälp av AI.', footPromise: 'Gratis · inga annonser · inga trackers', footCounter: 'I den här appen: en enkel besöksräknare', footTool: 'Ett Ellenial-verktyg', footThanks: 'Tack', footFeedback: 'Feedback', footFeedbackUrl: 'https://ellenial.app/sv/feedback?app=bingo',
       source: 'GitHub',
       madeIn: 'Skapad i bingo.ellenial.app · Gratis, ingen reklam, inga spårare. Bingo!',
       help: {
@@ -576,7 +576,8 @@
         h('p', null,
           h('a', { href: 'https://ellenial.app', text: t().footTool }), ' · ',
           h('a', { href: 'https://github.com/phoenixcyberpunk/ellenial-bingo', text: t().source }), ' · ',
-          h('a', { href: 'https://ellenial.app/thanks', text: t().footThanks }))),
+          h('a', { href: 'https://ellenial.app/thanks', text: t().footThanks }), ' · ',
+          h('a', { href: t().footFeedbackUrl, text: t().footFeedback }))),
       h('div', { class: 'ell-controls theme-row' }, themeSwitch()));
   }
 
