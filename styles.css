@@ -40,7 +40,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 /* No double-tap zoom (Ellen, 19 Nov 2026); pinch-zoom still works for anyone who needs it. */
-html { touch-action: manipulation; }
+html { touch-action: pan-x pan-y; }
 body {
   background: var(--ground); color: var(--ink);
   font-family: var(--body); font-size: 16px; line-height: 1.45;

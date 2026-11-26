@@ -8,6 +8,18 @@
 (function () {
   'use strict';
 
+  // No zoom at all (Ellen, 26 Nov 2026). iPhone Safari ignores user-scalable=no, so pinch
+  // gestures and two-finger moves are cancelled here. One-finger scrolling still works.
+  (function () {
+    var stop = function (e) { e.preventDefault(); };
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+      document.addEventListener(t, stop, { passive: false });
+    });
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+  })();
+
   var LIMITS = { title: 40, square: 80, minCards: 2, maxCards: 30 };
   var PDF_MARK = '%EllenialBingo:';
 
