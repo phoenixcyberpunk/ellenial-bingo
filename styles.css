@@ -231,6 +231,10 @@ h1.q.small { font-size: 26px; line-height: 1.2; }
 .badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--peri); color: var(--on-peri); }
 .linkrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 0 4px 0 14px; border-radius: 14px; background: var(--ground); border: 1px solid var(--line); }
 .linktext { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.qrbox { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.qrpic { width: min(100%, 300px); padding: 0; border-radius: 16px; overflow: hidden; background: #fff; }
+.qrpic svg { display: block; width: 100%; height: auto; }
+.qrbox .note { text-align: center; }
 .round.plain { border: 0; background: transparent; color: var(--accent); }
 .offline-h { margin: 8px 0 0; font-family: var(--display); font-weight: 600; font-size: 20px; }
 .pick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }

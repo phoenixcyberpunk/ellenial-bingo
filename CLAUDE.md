@@ -73,6 +73,8 @@ Read this first in every session. Social bingo maker under **Ellenial**, English
 - `vercel.json` rewrites `/<5 chars from 23456789abcdefghjkmnpqrstuvwxyz>` to `api/page.js` (includes `index.html`) for the og tags. The app reads the code from `location.pathname`. `/api/live` answers `{ended:true}` (200) for ended links.
 - Tested 19 Nov: database functions as the public role (wrong secret refused, tables unreadable, bad card numbers ignored); local Playwright with an in-memory stand-in for the database (this workspace can't reach Supabase): make link en/sv, PDF line, preview tags, pick, taken on another phone, all taken → random (live update), play to bingo (row 3; 3×3 two lines), reload keeps marks, unmark takes it back, ended link, reduce motion; axe-core 0 violations on every new screen, light and dark.
 
+- (9 Dec 2026, Ellen: "Build the QR link too") **QR code for the live link:** "Show QR code" under Share the live link opens a QR (dark on white, scans in dark mode) + "Point a phone camera at it". `qr.js` is a hand-written encoder (byte mode, EC level M, versions 1–10, no libraries, nothing sent). Tested: decoded with OpenCV for v1, v3, v7 matrices and from Playwright screenshots in dark and light; no console errors.
+
 ## Brand
 - Final Ellenial brand: same tokens, fonts and theme switch as poll and quiz. Theme key `eb:theme-pref`. Test with `?theme=light|dark`. Copy in first person ("I").
 - Accessibility: text ≥ 4.5:1, controls ≥ 3:1, never colour alone (✓ on the chosen win rule, "✓ Shared" with the word).

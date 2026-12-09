@@ -93,6 +93,7 @@
         notePre: 'Your bingo is kept on the Ellenial server until the link ends, then deleted for good. No names, no accounts.',
         note: function (d) { return 'Open until ' + d + '. Until then your bingo is kept on the Ellenial server, then deleted for good. No names, no accounts.'; },
         make: 'Make a live link', making: 'Making the link…', share: 'Share the live link', copy: 'Copy link', copied: 'Link copied.',
+        qrShow: 'Show QR code', qrHide: 'Hide QR code', qrLabel: function (u) { return 'QR code for ' + u; }, qrNote: 'Point a phone camera at it to open the bingo.',
         fail: "Couldn't make the link. Check your connection and try again.", busy: 'Too many links made from here just now. Try again in a while.',
         orOffline: 'Or offline', offlineNote: 'Pictures and the PDF never leave your phone.',
         pdfLine: function (u, d) { return 'Play live: ' + u + ' (until ' + d + ')'; },
@@ -194,6 +195,7 @@
         notePre: 'Din bingo sparas på Ellenials server tills länken stänger, sedan raderas den för gott. Inga namn, inga konton.',
         note: function (d) { return 'Öppen till ' + d + '. Till dess sparas din bingo på Ellenials server, sedan raderas den för gott. Inga namn, inga konton.'; },
         make: 'Gör en livelänk', making: 'Gör länken…', share: 'Dela livelänken', copy: 'Kopiera länk', copied: 'Länken kopierad.',
+        qrShow: 'Visa QR-kod', qrHide: 'Dölj QR-kod', qrLabel: function (u) { return 'QR-kod för ' + u; }, qrNote: 'Rikta en mobilkamera mot den för att öppna bingon.',
         fail: 'Kunde inte göra länken. Kolla anslutningen och försök igen.', busy: 'För många länkar härifrån just nu. Försök igen om en stund.',
         orOffline: 'Eller offline', offlineNote: 'Bilder och PDF lämnar aldrig din mobil.',
         pdfLine: function (u, d) { return 'Spela live: ' + u + ' (till ' + d + ')'; },
@@ -1078,6 +1080,12 @@
     try { if (navigator.share && (!navigator.canShare || navigator.canShare(data))) { navigator.share(data).catch(function () {}); return; } } catch (e) { /* fall back to copy */ }
     copyLive();
   }
+  // QR code for the live link (9 Dec 2026): made on the phone by qr.js, dark on white so it scans in dark mode too.
+  function qrBox() {
+    var L = t().live, pic = null;
+    try { pic = window.EllenialQR.svg(liveUrl(false), L.qrLabel(liveUrl(true))); } catch (e) { return null; }
+    return h('div', { id: 'qrbox', class: 'qrbox' }, h('div', { class: 'qrpic' }, pic), h('p', { class: 'note', text: L.qrNote }));
+  }
   function livePanel() {
     var L = t().live, body;
     if (liveOpen()) {
@@ -1086,7 +1094,10 @@
           h('span', { id: 'livelink', class: 'linktext', text: liveUrl(true) }),
           h('button', { id: 'copylive', class: 'round plain', 'aria-label': L.copy, onclick: copyLive }, icon('copy', 20))),
         h('p', { class: 'note', text: L.note(when(state.live.expires)) }),
-        h('button', { id: 'sharelive', class: 'btn', onclick: shareLive }, icon('share'), L.share)
+        h('button', { id: 'sharelive', class: 'btn', onclick: shareLive }, icon('share'), L.share),
+        h('button', { id: 'qrtoggle', class: 'btn ghost', 'aria-expanded': String(!!state.showQr), 'aria-controls': 'qrbox',
+          onclick: function () { state.showQr = !state.showQr; render(); } }, state.showQr ? L.qrHide : L.qrShow),
+        state.showQr ? qrBox() : null
       ];
     } else {
       body = [
