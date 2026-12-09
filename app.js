@@ -94,6 +94,7 @@
         note: function (d) { return 'Open until ' + d + '. Until then your bingo is kept on the Ellenial server, then deleted for good. No names, no accounts.'; },
         make: 'Make a live link', making: 'Making the link…', share: 'Share the live link', copy: 'Copy link', copied: 'Link copied.',
         qrShow: 'Show QR code', qrHide: 'Hide QR code', qrLabel: function (u) { return 'QR code for ' + u; }, qrNote: 'Point a phone camera at it to open the bingo.',
+        mineTitle: 'Your live bingo', mineOpen: function (d) { return 'Open until ' + d + '.'; }, mineBack: 'Back to it', mineForget: 'Forget it',
         fail: "Couldn't make the link. Check your connection and try again.", busy: 'Too many links made from here just now. Try again in a while.',
         orOffline: 'Or offline', offlineNote: 'Pictures and the PDF never leave your phone.',
         pdfLine: function (u, d) { return 'Play live: ' + u + ' (until ' + d + ')'; },
@@ -196,6 +197,7 @@
         note: function (d) { return 'Öppen till ' + d + '. Till dess sparas din bingo på Ellenials server, sedan raderas den för gott. Inga namn, inga konton.'; },
         make: 'Gör en livelänk', making: 'Gör länken…', share: 'Dela livelänken', copy: 'Kopiera länk', copied: 'Länken kopierad.',
         qrShow: 'Visa QR-kod', qrHide: 'Dölj QR-kod', qrLabel: function (u) { return 'QR-kod för ' + u; }, qrNote: 'Rikta en mobilkamera mot den för att öppna bingon.',
+        mineTitle: 'Din livebingo', mineOpen: function (d) { return 'Öppen till ' + d + '.'; }, mineBack: 'Tillbaka till den', mineForget: 'Glöm den',
         fail: 'Kunde inte göra länken. Kolla anslutningen och försök igen.', busy: 'För många länkar härifrån just nu. Försök igen om en stund.',
         orOffline: 'Eller offline', offlineNote: 'Bilder och PDF lämnar aldrig din mobil.',
         pdfLine: function (u, d) { return 'Spela live: ' + u + ' (till ' + d + ')'; },
@@ -541,6 +543,7 @@
         h('h1', { class: 'q', text: t().makeTitle }),
         h('p', { class: 'lead', text: t().makeLead(of, state.free) })),
       state.note ? h('p', { class: 'toast', role: 'status', text: state.note }) : null,
+      minePanel(),
       h('label', { class: 'field', for: 'bname' }, h('span', { text: t().nameLabel }), nameInput),
       sizeSeg,
       h('label', { class: 'check' + (state.free ? ' on' : '') },
@@ -944,6 +947,8 @@
     function push(x) { var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; }
     // Cards are written one character per square: 0–8 on 3 × 3 (as before 19 Nov), 0–9 and a–o on 5 × 5.
     var payload = bingoPayload();
+    // While the link is open the PDF also carries it, so reopening the PDF brings the link (and its QR) back.
+    if (liveOpen()) { try { var pd = JSON.parse(fromB64u(payload)); pd.live = { code: state.live.code, exp: state.live.expires }; payload = b64u(JSON.stringify(pd)); } catch (e) { /* keep plain */ } }
     push('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'.replace(/[\x80-\xff]/g, '~'));
     push(PDF_MARK + payload + '\n');
     var per = state.perPage === 1 ? 1 : 2;
@@ -1008,11 +1013,8 @@
       var m = s.match(/%EllenialBingo:([A-Za-z0-9_-]{10,40000})/);
       var b = m && parseBingo(m[1]);
       if (!b) { state.note = t().openBad; render(); return; }
-      state.size = b.size; state.keep = {}; state.pasteOpen = false;
-      state.title = b.title; state.squares = b.squares; state.count = b.count; state.win = b.win; state.free = b.free; state.perPage = b.perPage;
-      state.cards = b.cards; state.idx = 0; state.sent = {}; state.undo = null; state.live = null; state.liveErr = '';
-      if (b.lang && b.lang !== lang) { lang = b.lang; }
-      go('preview');
+      restore(b, b.live);
+      if (b.live) { rememberMine(); go('share'); } else go('preview');
     }).catch(function () { state.note = t().openBad; render(); });
   }
   function parseBingo(p) {
@@ -1036,7 +1038,9 @@
         var was = { free: state.free, size: state.size }; state.free = free; state.size = size;
         cards = shuffleCards(count); state.free = was.free; state.size = was.size;
       }
-      return { size: size, title: title, squares: squares, count: cards.length, win: win, cards: cards, free: free, perPage: d.perPage === 1 ? 1 : 2, lang: d.lang === 'sv' || d.lang === 'en' ? d.lang : null };
+      var live = d.live && typeof d.live === 'object' && LIVE_CODE.test(d.live.code) && typeof d.live.exp === 'string' && new Date(d.live.exp) > new Date()
+        ? { code: d.live.code, expires: new Date(d.live.exp).toISOString() } : null;
+      return { size: size, title: title, squares: squares, count: cards.length, win: win, cards: cards, free: free, perPage: d.perPage === 1 ? 1 : 2, lang: d.lang === 'sv' || d.lang === 'en' ? d.lang : null, live: live };
     } catch (e) { return null; }
   }
 
@@ -1065,7 +1069,7 @@
     state.liveBusy = true; state.liveErr = ''; render();
     api('POST', { action: 'create', payload: bingoPayload(), hours: state.liveHours }).then(function (r) {
       state.liveBusy = false;
-      if (r.status === 200 && r.j && LIVE_CODE.test(r.j.code)) state.live = { code: r.j.code, expires: r.j.expires };
+      if (r.status === 200 && r.j && LIVE_CODE.test(r.j.code)) { state.live = { code: r.j.code, expires: r.j.expires }; rememberMine(); }
       else state.liveErr = r.status === 429 ? t().live.busy : t().live.fail;
       render();
     }, function () { state.liveBusy = false; state.liveErr = t().live.fail; render(); });
@@ -1080,10 +1084,45 @@
     try { if (navigator.share && (!navigator.canShare || navigator.canShare(data))) { navigator.share(data).catch(function () {}); return; } } catch (e) { /* fall back to copy */ }
     copyLive();
   }
+  // The maker's own live bingo (9 Dec 2026): kept on this phone until the link ends, so closing the tab
+  // doesn't lose it. Same data the server already has (the PDF line + code + end time), nothing new sent.
+  var MINE = 'eb:mine';
+  function rememberMine() {
+    if (!liveOpen()) return;
+    store(MINE, { payload: bingoPayload(), code: state.live.code, expires: state.live.expires, title: state.title });
+  }
+  function mine() {
+    var m = store(MINE);
+    if (!m || typeof m.payload !== 'string' || !LIVE_CODE.test(m.code) || !(new Date(m.expires) > new Date())) { if (m) store(MINE, null); return null; }
+    return m;
+  }
+  function restore(b, live) {
+    state.size = b.size; state.keep = {}; state.pasteOpen = false;
+    state.title = b.title; state.squares = b.squares; state.count = b.count; state.win = b.win; state.free = b.free; state.perPage = b.perPage;
+    state.cards = b.cards; state.idx = 0; state.sent = {}; state.undo = null; state.live = live || null; state.liveErr = ''; state.showQr = false;
+    if (b.lang && b.lang !== lang) { lang = b.lang; }
+  }
+  function backToMine() {
+    var m = mine(), b = m && parseBingo(m.payload);
+    if (!b) { store(MINE, null); render(); return; }
+    restore(b, { code: m.code, expires: m.expires });
+    go('share');
+  }
+  function minePanel() {
+    var m = mine(), L = t().live;
+    if (!m || state.title || state.cards.length) return null;
+    return h('section', { class: 'panel live-panel' },
+      h('h2', { text: L.mineTitle }),
+      h('p', { style: 'margin:0;font-size:16px;font-weight:700', text: clean(m.title, LIMITS.title) }),
+      h('p', { class: 'note', text: L.mineOpen(when(m.expires)) }),
+      h('button', { id: 'backmine', class: 'btn', onclick: backToMine }, L.mineBack),
+      h('button', { id: 'forgetmine', class: 'btn link', style: 'align-self:center', onclick: function () { store(MINE, null); render(); } }, L.mineForget));
+  }
+
   // QR code for the live link (9 Dec 2026): made on the phone by qr.js, dark on white so it scans in dark mode too.
-  function qrBox() {
+  function qrBox(url, short) {
     var L = t().live, pic = null;
-    try { pic = window.EllenialQR.svg(liveUrl(false), L.qrLabel(liveUrl(true))); } catch (e) { return null; }
+    try { pic = window.EllenialQR.svg(url || liveUrl(false), L.qrLabel(short || liveUrl(true))); } catch (e) { return null; }
     return h('div', { id: 'qrbox', class: 'qrbox' }, h('div', { class: 'qrpic' }, pic), h('p', { class: 'note', text: L.qrNote }));
   }
   function livePanel() {
@@ -1235,6 +1274,9 @@
         h('span', { style: 'font-size:14px;font-weight:700', 'aria-live': 'polite', text: free ? L.freeCount(free, m) : L.allTaken(m) }),
         h('span', { class: 'note', text: L.updates })),
       grid,
+      h('button', { id: 'qrtoggle', class: 'btn ghost', 'aria-expanded': String(!!state.showQr), 'aria-controls': 'qrbox',
+        onclick: function () { state.showQr = !state.showQr; render(); } }, state.showQr ? L.qrHide : L.qrShow),
+      state.showQr ? qrBox(location.origin + '/' + p.code, location.host + '/' + p.code) : null,
       free ? h('p', { class: 'note', text: L.pickNote }) :
         h('section', { class: 'panel' },
           h('p', { style: 'margin:0;font-size:15px', text: L.allTakenLead }),
