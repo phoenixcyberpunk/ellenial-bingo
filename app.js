@@ -79,7 +79,7 @@
       madeIn: 'Created in bingo.ellenial.app · Free, no ads, no trackers. Bingo!',
       help: {
         label: 'How it works', title: 'How it works', lead: 'Three steps, about two minutes.', done: 'Got it', close: 'Close',
-        note: "Pictures and PDFs are made on your phone and never sent anywhere. A live link keeps the bingo on the Ellenial server until it ends, then deletes it: no names, no accounts. In this app: a simple visit counter.",
+        note: "Pictures and PDFs are made on your phone and never sent anywhere. A live link keeps the bingo locked on the Ellenial server until it ends, then deletes it: the key is in the link, so the server can't read it. No names, no accounts. In this app: a simple visit counter.",
         steps: [
           { title: 'Write your squares', text: 'Pick 3 × 3 or 5 × 5, then write 9 or 25 things that might happen (one fewer around a free middle). Stuck? Start from an example.' },
           { title: 'Choose cards and how to win', text: 'How many players, and whether one line, two lines, four corners (5 × 5) or a full card wins.' },
@@ -90,14 +90,15 @@
         title: 'Live link', badge: 'New',
         lead: 'One link for the whole group. Everyone opens it, picks a card number and taps their squares on their own phone.',
         openFor: 'Open for', hours: { 24: '1 day', 48: '2 days', 168: '1 week' },
-        notePre: 'Your bingo is kept on the Ellenial server until the link ends, then deleted for good. No names, no accounts.',
-        note: function (d) { return 'Open until ' + d + '. Until then your bingo is kept on the Ellenial server, then deleted for good. No names, no accounts.'; },
+        notePre: 'Your bingo is locked on your phone before it goes to the Ellenial server, and deleted for good when the link ends. The key is in the link, so only people with the link can read it. No names, no accounts.',
+        note: function (d) { return 'Open until ' + d + '. Until then your bingo is kept locked on the Ellenial server, then deleted for good. Only people with the link can read it.'; },
         make: 'Make a live link', making: 'Making the link…', share: 'Share the live link', copy: 'Copy link', copied: 'Link copied.',
         qrShow: 'Show QR code', qrHide: 'Hide QR code', qrLabel: function (u) { return 'QR code for ' + u; }, qrNote: 'Point a phone camera at it to open the bingo.',
         mineTitle: 'Your live bingo', mineOpen: function (d) { return 'Open until ' + d + '.'; }, mineBack: 'Back to it', mineForget: 'Forget it',
         fail: "Couldn't make the link. Check your connection and try again.", busy: 'Too many links made from here just now. Try again in a while.',
         orOffline: 'Or offline', offlineNote: 'Pictures and the PDF never leave your phone.',
-        pdfLine: function (u, d) { return 'Play live: ' + u + ' (until ' + d + ')'; },
+        pdfLine: function (d) { return 'Play live: scan the QR code (until ' + d + ')'; },
+        badKey: 'This link is missing a part', badKeyLead: "The end of the link (after the #) is the key that unlocks the bingo. Ask for the whole link, or scan the QR code.",
         shareText: function (title) { return title + ': pick a card and play'; },
         openUntil: function (d) { return 'Open until ' + d; },
         free: 'Free', taken: 'Taken', freeCount: function (n, m) { return n + ' of ' + m + ' free'; }, updates: 'Updates live',
@@ -182,7 +183,7 @@
       madeIn: 'Skapad i bingo.ellenial.app · Gratis, ingen reklam, inga spårare. Bingo!',
       help: {
         label: 'Så funkar det', title: 'Så funkar det', lead: 'Tre steg, ungefär två minuter.', done: 'Uppfattat', close: 'Stäng',
-        note: 'Bilder och PDF görs i din mobil och skickas aldrig någonstans. En livelänk sparar bingon på Ellenials server tills den stänger, sedan raderas den: inga namn, inga konton. I den här appen: en enkel besöksräknare.',
+        note: 'Bilder och PDF görs i din mobil och skickas aldrig någonstans. En livelänk sparar bingon låst på Ellenials server tills den stänger, sedan raderas den: nyckeln finns i länken, så servern kan inte läsa den. Inga namn, inga konton. I den här appen: en enkel besöksräknare.',
         steps: [
           { title: 'Skriv dina rutor', text: 'Välj 3 × 3 eller 5 × 5 och skriv 9 eller 25 saker som kan hända (en färre runt en fri mitt). Kört fast? Börja från ett exempel.' },
           { title: 'Välj brickor och hur man vinner', text: 'Hur många spelare, och om en rad, två rader, fyra hörn (5 × 5) eller full bricka vinner.' },
@@ -193,14 +194,15 @@
         title: 'Livelänk', badge: 'Ny',
         lead: 'En länk till hela gruppen. Alla öppnar den, väljer ett bricknummer och trycker på sina rutor i sin egen mobil.',
         openFor: 'Öppen i', hours: { 24: '1 dag', 48: '2 dagar', 168: '1 vecka' },
-        notePre: 'Din bingo sparas på Ellenials server tills länken stänger, sedan raderas den för gott. Inga namn, inga konton.',
-        note: function (d) { return 'Öppen till ' + d + '. Till dess sparas din bingo på Ellenials server, sedan raderas den för gott. Inga namn, inga konton.'; },
+        notePre: 'Din bingo låses i din mobil innan den skickas till Ellenials server, och raderas för gott när länken stänger. Nyckeln finns i länken, så bara den som har länken kan läsa den. Inga namn, inga konton.',
+        note: function (d) { return 'Öppen till ' + d + '. Till dess sparas din bingo låst på Ellenials server, sedan raderas den för gott. Bara den som har länken kan läsa den.'; },
         make: 'Gör en livelänk', making: 'Gör länken…', share: 'Dela livelänken', copy: 'Kopiera länk', copied: 'Länken kopierad.',
         qrShow: 'Visa QR-kod', qrHide: 'Dölj QR-kod', qrLabel: function (u) { return 'QR-kod för ' + u; }, qrNote: 'Rikta en mobilkamera mot den för att öppna bingon.',
         mineTitle: 'Din livebingo', mineOpen: function (d) { return 'Öppen till ' + d + '.'; }, mineBack: 'Tillbaka till den', mineForget: 'Glöm den',
         fail: 'Kunde inte göra länken. Kolla anslutningen och försök igen.', busy: 'För många länkar härifrån just nu. Försök igen om en stund.',
         orOffline: 'Eller offline', offlineNote: 'Bilder och PDF lämnar aldrig din mobil.',
-        pdfLine: function (u, d) { return 'Spela live: ' + u + ' (till ' + d + ')'; },
+        pdfLine: function (d) { return 'Spela live: skanna QR-koden (till ' + d + ')'; },
+        badKey: 'Länken saknar en bit', badKeyLead: 'Slutet av länken (efter #) är nyckeln som låser upp bingon. Be om hela länken, eller skanna QR-koden.',
         shareText: function (title) { return title + ': välj en bricka och spela'; },
         openUntil: function (d) { return 'Öppen till ' + d; },
         free: 'Ledig', taken: 'Tagen', freeCount: function (n, m) { return n + ' av ' + m + ' lediga'; }, updates: 'Uppdateras live',
@@ -813,16 +815,28 @@
     ctx.fillStyle = PAL.ground; ctx.fillRect(0, 0, W, H);
     ctx.textBaseline = 'alphabetic';
 
-    // Card number, top right
+    // Printed while a live link is open (15 Dec 2026): a QR code top right instead of a typed link, since the
+    // link carries the key and nobody types 22 random characters off paper. Dark on white, with a quiet zone.
+    var qr = 0;
+    if (forPrint && liveOpen() && window.EllenialQR) {
+      try {
+        var m = window.EllenialQR.matrix(liveUrl(false)), mods = m.length + 4;
+        qr = 184; var ms = qr / mods, qx = W - pad - qr + 8, qy = 18;
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(qx, qy, qr, qr); ctx.fillStyle = '#1F1A2E';
+        m.forEach(function (row, r) { row.forEach(function (dark, c) { if (dark) ctx.fillRect(qx + (c + 2) * ms, qy + (r + 2) * ms, Math.ceil(ms), Math.ceil(ms)); }); });
+      } catch (e) { qr = 0; }
+    }
+
+    // Card number, top right (left of the QR code when there is one)
     var label = t().cardOf(i + 1, n);
     ctx.font = '700 36px ' + SANS;
-    var cw = ctx.measureText(label).width + 56, chH = 64;
-    roundRect(ctx, W - pad - cw, pad + 8, cw, chH, 32); ctx.fillStyle = PAL.accent; ctx.fill();
-    ctx.fillStyle = PAL.onAccent; ctx.textAlign = 'center'; ctx.fillText(label, W - pad - cw / 2, pad + 8 + 45);
-    runAt(ctx, runs, label, W - pad - cw / 2, pad + 8 + 45, 36);
+    var cw = ctx.measureText(label).width + 56, chH = 64, cx = W - pad - (qr ? qr + 4 : 0);
+    roundRect(ctx, cx - cw, pad + 8, cw, chH, 32); ctx.fillStyle = PAL.accent; ctx.fill();
+    ctx.fillStyle = PAL.onAccent; ctx.textAlign = 'center'; ctx.fillText(label, cx - cw / 2, pad + 8 + 45);
+    runAt(ctx, runs, label, cx - cw / 2, pad + 8 + 45, 36);
 
     // Title, top left (shrinks, then wraps to two lines)
-    var tw = W - pad * 2 - cw - 28, title = fitText(ctx, state.title, '600 {s}px ' + DISPLAY, tw, 132, 76, 40);
+    var tw = cx - pad - cw - 28, title = fitText(ctx, state.title, '600 {s}px ' + DISPLAY, tw, 132, 76, 40);
     ctx.fillStyle = PAL.ink; ctx.textAlign = 'left'; ctx.font = '600 ' + title.size + 'px ' + DISPLAY;
     var ty = pad + (title.lines.length === 1 ? 62 : title.lh - 6);
     title.lines.slice(0, 2).forEach(function (l, k) { ctx.fillText(l, pad, ty + k * title.lh); runAt(ctx, runs, l, pad, ty + k * title.lh, title.size); });
@@ -859,7 +873,7 @@
     ctx.fillStyle = PAL.ink; ctx.font = '500 ' + rule.size + 'px ' + SANS;
     ctx.fillText(rule.lines[0], pad, below + 70);
     runAt(ctx, runs, rule.lines[0], pad, below + 70, rule.size);
-    var foot = forPrint && liveOpen() ? t().live.pdfLine(liveUrl(true), when(state.live.expires)) : t().madeIn;
+    var foot = forPrint && liveOpen() ? t().live.pdfLine(when(state.live.expires)) : t().madeIn;
     var made = fitText(ctx, foot, '400 {s}px ' + SANS, W - pad * 2, 40, 30, 22);
     ctx.fillStyle = PAL.muted; ctx.font = '400 ' + made.size + 'px ' + SANS;
     ctx.fillText(made.lines[0], pad, H - pad + 6);
@@ -948,7 +962,7 @@
     // Cards are written one character per square: 0–8 on 3 × 3 (as before 19 Nov), 0–9 and a–o on 5 × 5.
     var payload = bingoPayload();
     // While the link is open the PDF also carries it, so reopening the PDF brings the link (and its QR) back.
-    if (liveOpen()) { try { var pd = JSON.parse(fromB64u(payload)); pd.live = { code: state.live.code, exp: state.live.expires }; payload = b64u(JSON.stringify(pd)); } catch (e) { /* keep plain */ } }
+    if (liveOpen()) { try { var pd = JSON.parse(fromB64u(payload)); pd.live = { code: state.live.code, exp: state.live.expires, key: state.live.key }; payload = b64u(JSON.stringify(pd)); } catch (e) { /* keep plain */ } }
     push('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'.replace(/[\x80-\xff]/g, '~'));
     push(PDF_MARK + payload + '\n');
     var per = state.perPage === 1 ? 1 : 2;
@@ -1038,8 +1052,9 @@
         var was = { free: state.free, size: state.size }; state.free = free; state.size = size;
         cards = shuffleCards(count); state.free = was.free; state.size = was.size;
       }
-      var live = d.live && typeof d.live === 'object' && LIVE_CODE.test(d.live.code) && typeof d.live.exp === 'string' && new Date(d.live.exp) > new Date()
-        ? { code: d.live.code, expires: new Date(d.live.exp).toISOString() } : null;
+      // A PDF from before 15 Dec has no key: its link can't be opened any more, so it comes back without one.
+      var live = d.live && typeof d.live === 'object' && LIVE_CODE.test(d.live.code) && LIVE_KEY.test(d.live.key || '') && typeof d.live.exp === 'string' && new Date(d.live.exp) > new Date()
+        ? { code: d.live.code, expires: new Date(d.live.exp).toISOString(), key: d.live.key } : null;
       return { size: size, title: title, squares: squares, count: cards.length, win: win, cards: cards, free: free, perPage: d.perPage === 1 ? 1 : 2, lang: d.lang === 'sv' || d.lang === 'en' ? d.lang : null, live: live };
     } catch (e) { return null; }
   }
@@ -1050,6 +1065,27 @@
      and tap their squares. Their card and marks stay in this browser: eb:live:<code>. */
 
   var LIVE_CODE = /^[2-9a-hjkmnp-z]{5}$/;
+
+  /* Locked live links (15 Dec 2026): the phone makes a random 128-bit key, locks the bingo with it
+     (AES-GCM) and puts the key after the # in the link. Browsers never send that part to a server, so
+     the Ellenial server only ever holds the locked bingo, its size and its number of cards. */
+  var LIVE_KEY = /^[A-Za-z0-9_-]{22}$/;
+  function bytesB64u(b) { var bin = ''; for (var i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function b64uBytes(s) { var bin = atob(s.replace(/-/g, '+').replace(/_/g, '/')), out = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+  function newKey() { var b = new Uint8Array(16); crypto.getRandomValues(b); return bytesB64u(b); }
+  function aesKey(k) { return crypto.subtle.importKey('raw', b64uBytes(k), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+  function lock(text, k) {
+    var iv = new Uint8Array(12); crypto.getRandomValues(iv);
+    return aesKey(k).then(function (key) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(text)); })
+      .then(function (ct) { var c = new Uint8Array(ct), all = new Uint8Array(12 + c.length); all.set(iv); all.set(c, 12); return bytesB64u(all); });
+  }
+  function unlock(blob, k) {
+    var all = b64uBytes(blob);
+    if (all.length < 29) return Promise.reject(new Error('short'));
+    return aesKey(k).then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, key, all.slice(12)); })
+      .then(function (pt) { return new TextDecoder().decode(pt); });
+  }
+  function hashKey() { var k = location.hash.slice(1); return LIVE_KEY.test(k) ? k : null; }
   function api(method, body, qs) {
     return fetch('/api/live' + (qs || ''), {
       method: method, cache: 'no-store',
@@ -1062,14 +1098,18 @@
     catch (e) { return String(d); }
   }
   function liveOpen() { return !!(state.live && new Date(state.live.expires) > new Date()); }
-  function liveUrl(short) { return (short ? location.host : location.origin) + '/' + state.live.code; }
+  // The full link carries the key; the short one is only for showing (ends in #…).
+  function liveUrl(short) { return short ? location.host + '/' + state.live.code + '#…' : location.origin + '/' + state.live.code + '#' + state.live.key; }
 
   function makeLive() {
     if (state.liveBusy) return;
     state.liveBusy = true; state.liveErr = ''; render();
-    api('POST', { action: 'create', payload: bingoPayload(), hours: state.liveHours }).then(function (r) {
+    var key = newKey();
+    lock(fromB64u(bingoPayload()), key).then(function (sealed) {
+      return api('POST', { action: 'create', v: 2, payload: sealed, size: state.size, cards: state.cards.length, lang: lang, hours: state.liveHours });
+    }).then(function (r) {
       state.liveBusy = false;
-      if (r.status === 200 && r.j && LIVE_CODE.test(r.j.code)) { state.live = { code: r.j.code, expires: r.j.expires }; rememberMine(); }
+      if (r.status === 200 && r.j && LIVE_CODE.test(r.j.code)) { state.live = { code: r.j.code, expires: r.j.expires, key: key }; rememberMine(); }
       else state.liveErr = r.status === 429 ? t().live.busy : t().live.fail;
       render();
     }, function () { state.liveBusy = false; state.liveErr = t().live.fail; render(); });
@@ -1089,11 +1129,11 @@
   var MINE = 'eb:mine';
   function rememberMine() {
     if (!liveOpen()) return;
-    store(MINE, { payload: bingoPayload(), code: state.live.code, expires: state.live.expires, title: state.title });
+    store(MINE, { payload: bingoPayload(), code: state.live.code, expires: state.live.expires, key: state.live.key, title: state.title });
   }
   function mine() {
     var m = store(MINE);
-    if (!m || typeof m.payload !== 'string' || !LIVE_CODE.test(m.code) || !(new Date(m.expires) > new Date())) { if (m) store(MINE, null); return null; }
+    if (!m || typeof m.payload !== 'string' || !LIVE_CODE.test(m.code) || !LIVE_KEY.test(m.key || '') || !(new Date(m.expires) > new Date())) { if (m) store(MINE, null); return null; }
     return m;
   }
   function restore(b, live) {
@@ -1105,7 +1145,7 @@
   function backToMine() {
     var m = mine(), b = m && parseBingo(m.payload);
     if (!b) { store(MINE, null); render(); return; }
-    restore(b, { code: m.code, expires: m.expires });
+    restore(b, { code: m.code, expires: m.expires, key: m.key });
     go('share');
   }
   function minePanel() {
@@ -1173,26 +1213,38 @@
   }
   var poll = null;
   function stopPoll() { if (poll) { clearInterval(poll); poll = null; } }
+  // Unlocks the bingo with the key from the link. A link made before 15 Dec has no key and a readable
+  // bingo (those end by 22 Dec at the latest): it still opens. Remove that fallback after 22 Dec 2026.
+  function openPayload(payload, key) {
+    if (key) return unlock(payload, key).then(function (txt) { return parseBingo(b64u(txt)); }, function () { return 'badkey'; });
+    var old = parseBingo(payload);
+    return Promise.resolve(old || 'badkey');
+  }
   function loadLive(code, quiet) {
     if (!quiet) { state.view = 'loading'; render(true); }
+    var key = hashKey();
     return api('GET', null, '?code=' + code).then(function (r) {
       if (r.status === 200 && r.j && r.j.ended) { stopPoll(); state.view = 'ended'; render(true); return; }
       if (r.status !== 200 || !r.j || !r.j.payload) { if (!quiet) { state.view = 'loadfail'; render(true); } return; }
-      var b = parseBingo(r.j.payload);
-      if (!b) { stopPoll(); state.view = 'ended'; render(true); return; }
-      var taken = Array.isArray(r.j.taken) ? r.j.taken.map(Number) : [];
       if (quiet && state.play && state.play.code === code) {
-        if (taken.join() !== state.play.taken.join()) { state.play.taken = taken; if (state.view === 'join') render(); }
+        var tk = Array.isArray(r.j.taken) ? r.j.taken.map(Number) : [];
+        if (tk.join() !== state.play.taken.join()) { state.play.taken = tk; if (state.view === 'join') render(); }
         return;
       }
-      var mine = store(liveKey(code)) || {}, marks = {};
-      (Array.isArray(mine.marks) ? mine.marks : []).forEach(function (k) { if (k >= 0 && k < b.size * b.size) marks[k] = 1; });
-      // The bingo's own settings drive the card helpers (size, free middle, squares).
-      state.size = b.size; state.free = b.free; state.squares = b.squares; state.title = b.title; state.win = b.win; state.cards = b.cards;
-      state.play = { code: code, b: b, expires: r.j.expires, taken: taken,
-        card: Number.isInteger(mine.card) && mine.card >= 0 && mine.card < b.cards.length ? mine.card : null, marks: marks, won: !!mine.won };
-      go(state.play.card === null ? 'join' : 'play');
+      return openPayload(r.j.payload, key).then(function (b) { gotLive(code, key, r, b); });
     }, function () { if (!quiet) { state.view = 'loadfail'; render(true); } });
+  }
+  function gotLive(code, key, r, b) {
+    if (b === 'badkey') { stopPoll(); state.view = 'badkey'; render(true); return; }
+    if (!b) { stopPoll(); state.view = 'ended'; render(true); return; }
+    var taken = Array.isArray(r.j.taken) ? r.j.taken.map(Number) : [];
+    var mine = store(liveKey(code)) || {}, marks = {};
+    (Array.isArray(mine.marks) ? mine.marks : []).forEach(function (k) { if (k >= 0 && k < b.size * b.size) marks[k] = 1; });
+    // The bingo's own settings drive the card helpers (size, free middle, squares).
+    state.size = b.size; state.free = b.free; state.squares = b.squares; state.title = b.title; state.win = b.win; state.cards = b.cards;
+    state.play = { code: code, key: key, b: b, expires: r.j.expires, taken: taken,
+      card: Number.isInteger(mine.card) && mine.card >= 0 && mine.card < b.cards.length ? mine.card : null, marks: marks, won: !!mine.won };
+    go(state.play.card === null ? 'join' : 'play');
   }
   function claim(i) {
     var p = state.play;
@@ -1245,6 +1297,15 @@
       h('h1', { class: 'q', text: t().live.loadFail }),
       h('button', { class: 'btn', onclick: function () { loadLive(code); } }, t().live.retry));
   }
+  function viewBadKey() {
+    return h('div', { class: 'page' }, topBar(null),
+      h('div', { class: 'grow' }),
+      h('h1', { class: 'q', text: t().live.badKey }),
+      h('p', { class: 'lead', text: t().live.badKeyLead }),
+      h('a', { class: 'btn', href: '/' }, t().live.makeOwn),
+      h('div', { class: 'grow' }),
+      footer());
+  }
   function viewEnded() {
     return h('div', { class: 'page' }, topBar(null),
       h('div', { class: 'grow' }),
@@ -1276,7 +1337,7 @@
       grid,
       h('button', { id: 'qrtoggle', class: 'btn ghost', 'aria-expanded': String(!!state.showQr), 'aria-controls': 'qrbox',
         onclick: function () { state.showQr = !state.showQr; render(); } }, state.showQr ? L.qrHide : L.qrShow),
-      state.showQr ? qrBox(location.origin + '/' + p.code, location.host + '/' + p.code) : null,
+      state.showQr ? qrBox(location.origin + '/' + p.code + (p.key ? '#' + p.key : ''), location.host + '/' + p.code + (p.key ? '#…' : '')) : null,
       free ? h('p', { class: 'note', text: L.pickNote }) :
         h('section', { class: 'panel' },
           h('p', { style: 'margin:0;font-size:15px', text: L.allTakenLead }),
@@ -1345,7 +1406,7 @@
   function livePath() { var m = location.pathname.match(/^\/([2-9a-hjkmnp-z]{5})\/?$/); return m ? m[1] : null; }
 
   var VIEWS = { write: viewWrite, settings: viewSettings, preview: viewPreview, share: viewShare,
-    loading: viewLoading, loadfail: viewLoadFail, ended: viewEnded, join: viewJoin, play: viewPlay, bingo: viewBingo };
+    loading: viewLoading, loadfail: viewLoadFail, ended: viewEnded, badkey: viewBadKey, join: viewJoin, play: viewPlay, bingo: viewBingo };
 
   // Test hook for the local Playwright run only (?test on localhost); nothing to see in production.
   if ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') && /[?&]test\b/.test(location.search)) {
