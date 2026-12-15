@@ -278,3 +278,7 @@ h1.q.small { font-size: 26px; line-height: 1.2; }
   .confetti { display: none; }
   .hop, .bingo-big span, .fade, .mini .m.w { animation: none; }
 }
+
+/* Two-row header (8–15 Dec 2026): rows from ellenial-settings.css; Back sits after ☰ without the old pull-left. */
+.app-head { display: flex; flex-direction: column; gap: 12px; }
+.es-row2 .round { margin-left: 0; }

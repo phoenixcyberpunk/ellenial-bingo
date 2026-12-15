@@ -48,6 +48,7 @@
       nothingSaved: "Nothing is saved unless you make a live link. Close the tab and it's gone.",
       openPdf: 'Open a bingo PDF', openPdfHint: 'Made one before? Open its PDF to get the squares back.',
       openBad: "That file isn't a bingo PDF from here, so I couldn't read it.",
+      set: { label: 'Settings', title: 'Settings', lang: 'Language', langHint: 'Auto follows your phone.', theme: 'Theme', themeHint: 'Auto follows your phone.', saved: 'Saved on this phone only.', done: 'Done', close: 'Close' },
       back: 'Back',
       settingsTitle: 'Cards and how to win',
       howMany: 'How many cards?',
@@ -152,6 +153,7 @@
       nothingSaved: 'Inget sparas om du inte gör en livelänk. Stäng fliken så är det borta.',
       openPdf: 'Öppna en bingo-PDF', openPdfHint: 'Gjort en förut? Öppna dess PDF så kommer rutorna tillbaka.',
       openBad: 'Den filen är ingen bingo-PDF härifrån, så jag kunde inte läsa den.',
+      set: { label: 'Inställningar', title: 'Inställningar', lang: 'Språk', langHint: 'Auto följer din telefon.', theme: 'Tema', themeHint: 'Auto följer din telefon.', saved: 'Sparas bara på den här telefonen.', done: 'Klar', close: 'Stäng' },
       back: 'Tillbaka',
       settingsTitle: 'Brickor och hur man vinner',
       howMany: 'Hur många brickor?',
@@ -345,10 +347,6 @@
       if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(val));
     } catch (e) { return null; }
   }
-  function themeSwitch() {
-    if (!window.EllenialTheme) return null;
-    return EllenialTheme.control({ label: t().theme, labels: t().themeLabels });
-  }
   function blank(n) { var a = []; for (var i = 0; i < n; i++) a.push(''); return a; }
   function cellsN() { return state.size * state.size; }
   function center() { return (cellsN() - 1) / 2; }   // 4 on 3 × 3, 12 on 5 × 5
@@ -396,17 +394,32 @@
     }
   }
 
+  // Two rows, the same in every Ellenial app (Ellen, 8–15 Dec 2026): icon and name on top with a thin
+  // line under it; then ☰ settings, Back (inner screens) and the "?" at the far right.
   function topBar(backTo) {
-    return h('div', { class: 'bar' },
-      h('div', { class: 'bar-left' },
-        backTo ? h('button', { class: 'round', 'aria-label': t().back, onclick: function () { go(backTo); } }, icon('back', 22)) : null,
+    return h('header', { class: 'app-head' },
+      h('div', { class: 'es-row1' },
         // Icon, "Ellenial" eyebrow and "Bingo" on every screen (Ellen, 19 Nov 2026); the bingo's own name sits under the heading.
         h('span', { class: 'wordmark' }, h('img', { class: 'brand-icon', src: '/icons/icon-192.png', alt: '', width: '44', height: '44' }), h('span', { class: 'brand-name' }, h('span', { class: 'ellenial-eyebrow', text: 'Ellenial' }), 'Bingo'))),
-      h('div', { class: 'bar-right' },
-        backTo ? null : h('button', { class: 'lang', lang: t().otherLang, onclick: function () {
-          lang = t().otherLang; store('eb:lang', lang); render();
-        } }, t().other),
+      h('div', { class: 'es-row2' },
+        settingsButton(),
+        backTo ? h('button', { class: 'round', 'aria-label': t().back, onclick: function () { go(backTo); } }, icon('back', 22)) : null,
+        h('span', { class: 'es-push' }),
         helpButton()));
+  }
+  // The shared Ellenial ☰ (ellenial-settings.js): language first, then theme. Saved on this phone only.
+  function settingsButton() {
+    if (!window.EllenialSettings) return null;
+    return EllenialSettings.button({ label: t().set.label, onclick: function () {
+      var S = t().set;
+      EllenialSettings.open({
+        title: S.title, done: S.done, close: S.close, saved: S.saved,
+        lang: { label: S.lang, hint: S.langHint,
+          get: function () { var v = store('eb:lang'); return v === 'sv' || v === 'en' ? v : 'auto'; },
+          set: function (v) { store('eb:lang', v === 'auto' ? null : v); lang = pickLang(); render(); } },
+        theme: { label: S.theme, labels: t().themeLabels, hint: S.themeHint }
+      });
+    } });
   }
   // The shared Ellenial "?" (ellenial-help.js): help only when someone asks for it.
   function helpButton() {
@@ -596,8 +609,7 @@
           h('a', { href: 'https://ellenial.app', text: t().footTool }), ' · ',
           h('a', { href: 'https://github.com/phoenixcyberpunk/ellenial-bingo', text: t().source }), ' · ',
           h('a', { href: 'https://ellenial.app/thanks', text: t().footThanks }), ' · ',
-          h('a', { href: t().footFeedbackUrl, text: t().footFeedback }))),
-      h('div', { class: 'ell-controls theme-row' }, themeSwitch()));
+          h('a', { href: t().footFeedbackUrl, text: t().footFeedback }))));
   }
 
   /* ---------------- view 2: cards and how to win ---------------- */
