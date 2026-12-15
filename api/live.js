@@ -1,8 +1,10 @@
 // /api/live — Bingo live links (19 Nov 2026).
 //   GET  ?code=k7f2x                          → { payload, expires, taken }   ({ ended: true } when it has ended)
-//   POST { action: "create", payload, hours } → { code, expires }
+//   POST { action: "create", v: 2, payload, size, cards, lang, hours } → { code, expires }
 //   POST { action: "claim", code, card }      → { taken }
-// The bingo is the same base64url line the PDF carries; it's kept until the link ends, then deleted.
+// Since 15 Dec 2026 the bingo arrives locked (AES-GCM, base64url of iv + ciphertext). The key is after the # in
+// the link and never reaches this server, so all it can store is the locked bingo, its size, its number of
+// cards and its language (for the chat preview). It's kept until the link ends, then deleted.
 // Every database call carries BINGO_LIVE_SECRET (Vercel environment only), so the bingo_live_* functions
 // can't be called around this file. Spam brake: a one-way scrambled fingerprint of the connection that
 // changes every day (HMAC with the secret), kept in the database for at most an hour. Nothing else.
@@ -45,18 +47,14 @@ function readBody(req) {
   });
 }
 
-// The same shape app.js writes: { v:1, size, title, squares, cards:[...], ... } as base64url JSON.
-function checkPayload(p) {
-  if (typeof p !== "string" || p.length < 10 || p.length > 16000 || !/^[A-Za-z0-9_-]+$/.test(p)) return null;
-  try {
-    const d = JSON.parse(Buffer.from(p, "base64url").toString("utf8"));
-    const size = d.size === undefined || d.size === 3 ? 3 : d.size === 5 ? 5 : 0;
-    if (!d || d.v !== 1 || !size || typeof d.title !== "string" || !Array.isArray(d.squares) || d.squares.length !== size * size) return null;
-    if (!Array.isArray(d.cards) || d.cards.length < 2 || d.cards.length > 30) return null;
-    const title = d.title.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
-    if (!title) return null;
-    return { title, size, cards: d.cards.length };
-  } catch (e) { return null; }
+// A locked bingo: base64url of a 12-byte iv + ciphertext + 16-byte tag. Unreadable here by design, so only the
+// shape is checked; the players' phones check the bingo itself after unlocking it.
+function checkLocked(body) {
+  const p = body.payload, size = Number(body.size), cards = Number(body.cards), lang = body.lang;
+  if (body.v !== 2 || typeof p !== "string" || p.length < 40 || p.length > 16000 || !/^[A-Za-z0-9_-]+$/.test(p)) return null;
+  if ((size !== 3 && size !== 5) || !Number.isInteger(cards) || cards < 2 || cards > 30) return null;
+  if (lang !== "en" && lang !== "sv") return null;
+  return { size, cards, lang };
 }
 
 function send(res, status, obj) {
@@ -81,9 +79,10 @@ module.exports = async function handler(req, res) {
     if (!body || typeof body !== "object") return send(res, 400, { error: "bad" });
 
     if (body.action === "create") {
-      const info = checkPayload(body.payload), hours = Number(body.hours);
+      const info = checkLocked(body), hours = Number(body.hours);
       if (!info || HOURS.indexOf(hours) < 0) return send(res, 400, { error: "bad" });
-      const d = await rpc("bingo_live_create", { p_ip: ipKey(req), p_payload: body.payload, p_title: info.title, p_size: info.size, p_cards: info.cards, p_hours: hours });
+      // The title column holds only the language now ("en" or "sv"): the real title is inside the lock.
+      const d = await rpc("bingo_live_create", { p_ip: ipKey(req), p_payload: body.payload, p_title: info.lang, p_size: info.size, p_cards: info.cards, p_hours: hours });
       if (d && d.error === "busy") return send(res, 429, { error: "busy" });
       return send(res, 200, { code: d.code, expires: d.expires });
     }

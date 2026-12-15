@@ -1,6 +1,7 @@
-// /k7f2x → this function (rewrite in vercel.json). It serves the normal app page, with the bingo's name,
-// size and end date in the preview tags, so a live link pasted in a chat shows "Kick-off bingo · 5 × 5"
-// instead of a bare address. app.js then reads the code from the address and opens the bingo.
+// /k7f2x → this function (rewrite in vercel.json). It serves the normal app page with preview tags, so a live
+// link pasted in a chat shows "Play bingo · 5 × 5" and the end date instead of a bare address. Since 15 Dec 2026
+// the bingo is locked and its name is unreadable here, so the preview is generic, in the maker's language.
+// app.js then reads the code (and the key after the #) from the address and opens the bingo.
 
 const fs = require("fs");
 const path = require("path");
@@ -31,9 +32,13 @@ async function lookup(code) {
     if (!r.ok) return null;
     const d = await r.json();
     if (!d) return null;
-    let lang = "en";
-    try { const p = JSON.parse(Buffer.from(d.payload, "base64url").toString("utf8")); if (p.lang === "sv") lang = "sv"; } catch (e) { /* keep en */ }
-    return { title: d.title, size: d.size, expires: d.expires, lang };
+    // New links store only the language in title. Links from before 15 Dec (gone by 22 Dec) carry a readable
+    // bingo: take the language from it, never the name.
+    let lang = d.title === "sv" ? "sv" : "en";
+    if (d.title !== "en" && d.title !== "sv") {
+      try { const p = JSON.parse(Buffer.from(d.payload, "base64url").toString("utf8")); lang = p.lang === "sv" ? "sv" : "en"; } catch (e) { /* keep en */ }
+    }
+    return { size: d.size, expires: d.expires, lang };
   } catch (e) { return null; }
 }
 
@@ -46,7 +51,7 @@ module.exports = async function handler(req, res) {
   if (d) {
     const sv = d.lang === "sv";
     const until = new Intl.DateTimeFormat(sv ? "sv-SE" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Stockholm" }).format(new Date(d.expires));
-    title = `${d.title} · ${d.size} × ${d.size}`;
+    title = `${sv ? "Spela bingo" : "Play bingo"} · ${d.size} × ${d.size}`;
     desc = sv ? `Välj en bricka och spela bingo i mobilen. Öppen till ${until}.` : `Pick a card and play bingo on your phone. Open until ${until}.`;
   } else {
     title = "This bingo has ended";
